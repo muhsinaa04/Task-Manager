@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { DragDropContext, Droppable, Draggable, } from "@hello-pangea/dnd";
 import api from "./api/axios";
+import Confetti from "react-confetti";
 
 
 function Home() {
@@ -14,6 +15,9 @@ function Home() {
   const [priority, setPriority] = useState("Medium");
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [popup, setPopup] = useState(false);
+
 
 
   const startListening = () => {
@@ -127,8 +131,23 @@ function Home() {
   };
 
   const toggleComplete = async (index) => {
+
+    const todo = tasks[index];
+    if (!todo.completed) {
+      setShowConfetti(true);
+
+      setTimeout(() => {
+        setShowConfetti(false);
+      }, 4000);
+    }
+    if (!todo.completed) {
+      setPopup(true);
+
+      setTimeout(() => {
+        setPopup(false);
+      }, 4000);
+    }
     try {
-      const todo = tasks[index];
       const res = await api.patch(`/user/todoEdit/${todo._id}`, {
         completed: !todo.completed,
       });
@@ -237,7 +256,35 @@ function Home() {
 
 
   return (
-   <div className="min-h-screen w-full bg-gradient-to-br from-teal-900 via-orange-200 to-orange-400 flex justify-center items-start  py-24">
+
+    <div className="min-h-screen w-full bg-gradient-to-br from-teal-900 via-orange-200 to-orange-400 flex justify-center items-start  py-24">
+
+      {popup && (
+        <div className="fixed inset-0 flex items-center justify-center z-[9999] pointer-events-none">
+          <div className="bg-white text-teal-900 px-8 py-5 rounded-2xl shadow-2xl text-xl font-bold animate-bounce">
+            🎉 Task Completed Successfully!
+          </div>
+        </div>
+      )}
+
+      {showConfetti && (
+        <Confetti
+          width={window.innerWidth}
+          height={window.innerHeight}
+          numberOfPieces={300}
+          gravity={0.4}
+          initialVelocityY={15}
+          recycle={false}
+          tweenDuration={4000}
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            zIndex: 9999,
+            pointerEvents: "none",
+          }}
+        />
+      )}
 
       <div className="bg-gradient-to-br from-teal-900 via-orange-200 backdrop-blur-md rounded-2xl  border border-white/90  shadow-2xl p-8 w-[800px]">
         <h1 className="text-3xl font-bold mb-4 text-center">
@@ -396,6 +443,7 @@ function Home() {
 
                             className="w-4 h-4 accent-green-600"
                           />
+
                           <div className={`flex-1 ${t.completed ? "line-through text-gray-400" : "text-gray-800"}`}>
 
                             <p><strong>Title:</strong>{t.title}</p>
